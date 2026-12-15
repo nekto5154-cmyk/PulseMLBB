@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLBB META // Аналитика сезона и баланса</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <header class="header">
+        <div class="container nav-container">
+            <div class="brand-wrap">
+                <div class="logo-mark">M</div>
+                <div>
+                    <div class="brand">MLBB<span>PULSE</span></div>
+                    <div class="brand-sub">Mythical Glory+ Analytics</div>
+                </div>
+                <span class="patch-badge">Патч 2.2.23 · S42</span>
+            </div>
+
+            <div class="header-actions">
+                <nav class="tabs">
+                    <button class="tab-btn active" data-tab="meta">Мета и Винрейты</button>
+                    <button class="tab-btn" data-tab="debuffs">Дебаффы и Баффы</button>
+                </nav>
+                <button class="theme-btn" id="themeToggle" title="Переключить тему">Светлая тема</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Верхняя сводка KPI -->
+        <section class="overview">
+            <div class="stat-card accent-gold">
+                <div class="stat-top">
+                    <span class="stat-label">Топ винрейт меты</span>
+                    <span class="stat-pill gold">EXP · S+</span>
+                </div>
+                <div class="stat-main">
+                    <strong>Masha</strong>
+                    <span class="stat-num gold">61.49%</span>
+                </div>
+                <div class="stat-foot">Банрейт: 74.80% · Пикрейт: 0.92%</div>
+            </div>
+
+            <div class="stat-card accent-cyan">
+                <div class="stat-top">
+                    <span class="stat-label">Топ роумер</span>
+                    <span class="stat-pill cyan">Роум · S+</span>
+                </div>
+                <div class="stat-main">
+                    <strong>Marcel</strong>
+                    <span class="stat-num cyan">57.63%</span>
+                </div>
+                <div class="stat-foot">Банрейт: 74.43% · Пикрейт: 1.25%</div>
+            </div>
+
+            <div class="stat-card accent-rose">
+                <div class="stat-top">
+                    <span class="stat-label">Топ стрелок (Голд)</span>
+                    <span class="stat-pill rose">Голд · S+</span>
+                </div>
+                <div class="stat-main">
+                    <strong>Obsidia</strong>
+                    <span class="stat-num rose">52.97%</span>
+                </div>
+                <div class="stat-foot">Пикрейт: 3.62% · Банрейт: 38.35%</div>
+            </div>
+
+            <div class="stat-card accent-violet">
+                <div class="stat-top">
+                    <span class="stat-label">Героев в пуле</span>
+                    <span class="stat-pill violet">Сортировка WR</span>
+                </div>
+                <div class="stat-main">
+                    <strong>20 героев</strong>
+                    <span class="stat-num">Glory+</span>
+                </div>
+                <div class="stat-foot">Нажми на героя для сборки</div>
+            </div>
+        </section>
+
+        <!-- БЛОК СРАВНЕНИЯ ДВУХ ГЕРОЕВ -->
+        <section class="compare-panel">
+            <div class="compare-header">
+                <div>
+                    <span class="banner-tag">СРАВНЕНИЕ ГЕРОЕВ · VS</span>
+                    <h3>Сравнить двух героев по статистике</h3>
+                </div>
+                <div class="compare-controls">
+                    <select id="compareHero1"></select>
+                    <span class="vs-badge">VS</span>
+                    <select id="compareHero2"></select>
+                </div>
+            </div>
+            <div class="compare-body" id="compareResult"></div>
+        </section>
+
+        <!-- ВКЛАДКА 1: МЕТА И ВИНРЕЙТЫ -->
+        <section id="tab-meta" class="tab-content active">
+            <div class="toolbar">
+                <div class="filters" id="roleFilters">
+                    <button class="filter-btn active" data-role="all">Все роли</button>
+                    <button class="filter-btn" data-role="EXP">EXP</button>
+                    <button class="filter-btn" data-role="Лес">Лес</button>
+                    <button class="filter-btn" data-role="Мид">Мид</button>
+                    <button class="filter-btn" data-role="Голд">Голд</button>
+                    <button class="filter-btn" data-role="Роум">Роум</button>
+                </div>
+
+                <div class="search-sort">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Найти героя...">
+                    </div>
+                    <select id="sortSelect">
+                        <option value="wr" selected>По винрейту (сверху вниз)</option>
+                        <option value="ban">По банрейту (сверху вниз)</option>
+                        <option value="pick">По пикрейту (сверху вниз)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="hint-line">Нажми на любую карточку героя, чтобы открыть сборку и контрпики</div>
+
+            <div class="heroes-list" id="heroesGrid"></div>
+        </section>
+
+        <!-- ВКЛАДКА 2: ДЕБАФФЫ И ИЗМЕНЕНИЯ -->
+        <section id="tab-debuffs" class="tab-content">
+            <div class="patch-banner">
+                <div>
+                    <span class="banner-tag">БАЛАНС ПАТЧЕЙ 2.2.16 – 2.2.23</span>
+                    <h2>Дебаффы (Нерфы) и Усиления сезона</h2>
+                    <p>Изменения героев по патчам: кого подрезали, а кто получил баффы.</p>
+                </div>
+            </div>
+
+            <div class="patch-columns">
+                <div class="patch-col">
+                    <div class="col-head nerf-head">
+                        <span class="dot dot-nerf"></span>
+                        <h3>Дебаффы и Нерфы</h3>
+                    </div>
+                    <div id="nerfsList" class="changes-list"></div>
+                </div>
+
+                <div class="patch-col">
+                    <div class="col-head buff-head">
+                        <span class="dot dot-buff"></span>
+                        <h3>Баффы (Усиления)</h3>
+                    </div>
+                    <div id="buffsList" class="changes-list"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span>MLBB PULSE · Сезон 42 (Патчи 2.2.16–2.2.23)</span>
+            <span>Учебный проект по веб-разработке</span>
+        </div>
+    </footer>
+
+   <script>
+        const heroesData = [
+            {
+                name: "Masha", role: "EXP", tier: "S+", wr: 61.49, pick: 0.92, ban: 74.80, status: "nerf-pending", icon: "claw",
+                note: "Жёстко душит линию и сносит объекты, стабильно улетает в бан.",
+                build: [
+                    { name: "Сапоги спешки", icon: "boots" },
+                    { name: "Коса коррозии", icon: "scythe" },
+                    { name: "Золотой посох", icon: "staff" },
+                    { name: "Меч охотника на демонов", icon: "sword" },
+                    { name: "Морская алебарда", icon: "axe" },
+                    { name: "Бессмертие", icon: "armor" }
+                ],
+                countersTo: ["Layla", "Obsidia", "Xavier"],
+                counteredBy: ["Khufra", "Paquito", "Badang"]
+            },
+            {
+                name: "Marcel", role: "Роум", tier: "S+", wr: 57.63, pick: 1.25, ban: 74.43, status: "meta", icon: "shield",
+                note: "Один из самых сильных роумеров за счёт темпа и контроля карты.",
+                build: [
+                    { name: "Сапоги-скороходы", icon: "boots" },
+                    { name: "Господство льда", icon: "shield" },
+                    { name: "Щит Афины", icon: "shield" },
+                    { name: "Древняя кираса", icon: "armor" },
+                    { name: "Бессмертие", icon: "armor" },
+                    { name: "Оракул", icon: "gem" }
+                ],
+                countersTo: ["Fanny", "Nolan", "Joy"],
+                counteredBy: ["Lunox", "Valir", "Carmilla"]
+            },
+            {
+                name: "Rafaela", role: "Роум", tier: "S", wr: 55.67, pick: 1.69, ban: 28.50, status: "nerfed", icon: "wing",
+                note: "После нерфов стала аккуратнее, но в хороших сетапах всё ещё мощная.",
+                build: [
+                    { name: "Сапоги демона", icon: "boots" },
+                    { name: "Зачарованный талисман", icon: "gem" },
+                    { name: "Фляга оазиса", icon: "gem" },
+                    { name: "Господство льда", icon: "shield" },
+                    { name: "Щит Афины", icon: "shield" },
+                    { name: "Бессмертие", icon: "armor" }
+                ],
+                countersTo: ["Khufra", "Carmilla", "Badang"],
+                counteredBy: ["Nolan", "Julian", "Masha"]
+            },
+            {
+                name: "Lunox", role: "Мид", tier: "S+", wr: 54.82, pick: 1.54, ban: 31.20, status: "buffed", icon: "flame",
+                note: "Гибкий мидер с сильным прокастом и сейвом, уверенно держится в топе.",
+                build: [
+                    { name: "Сапоги демона", icon: "boots" },
+                    { name: "Часы судьбы", icon: "gem" },
+                    { name: "Жезл молний", icon: "staff" },
+                    { name: "Священный кристалл", icon: "gem" },
+                    { name: "Божественный меч", icon: "sword" },
+                    { name: "Крылья королевы", icon: "wing" }
+                ],
+                countersTo: ["Yu Zhong", "Carmilla", "Khufra"],
+                counteredBy: ["Fanny", "Nolan", "Paquito"]
+            },
+            {
+                name: "Joy", role: "Лес", tier: "S+", wr: 54.45, pick: 1.38, ban: 62.10, status: "meta", icon: "bolt",
+                note: "Высокая мобильность и врыв по тонким целям, частый бан.",
+                build: [
+                    { name: "Магические сапоги", icon: "boots" },
+                    { name: "Гениальный жезл", icon: "staff" },
+                    { name: "Концентрированная энергия", icon: "gem" },
+                    { name: "Священный кристалл", icon: "gem" },
+                    { name: "Божественный меч", icon: "sword" },
+                    { name: "Зимняя корона", icon: "crown" }
+                ],
+                countersTo: ["Clint", "Xavier", "Eudora"],
+                counteredBy: ["Khufra", "Marcel", "Minsitthar"]
+            },
+            {
+                name: "Bruno", role: "Голд", tier: "S", wr: 53.87, pick: 1.42, ban: 14.60, status: "meta", icon: "ball",
+                note: "Надёжный стрелок с сильным ранним и средним уроном без лишней ватности.",
+                build: [
+                    { name: "Сапоги спешки", icon: "boots" },
+                    { name: "Ярость берсерка", icon: "axe" },
+                    { name: "Бесконечная битва", icon: "sword" },
+                    { name: "Говорящий с ветром", icon: "wing" },
+                    { name: "Злобный рык", icon: "axe" },
+                    { name: "Розовый метеор", icon: "sword" }
+                ],
+                countersTo: ["Clint", "Obsidia", "Badang"],
+                counteredBy: ["Nolan", "Joy", "Masha"]
+            },
+            {
+                name: "Nolan", role: "Лес", tier: "S", wr: 53.48, pick: 1.66, ban: 48.20, status: "meta", icon: "blade",
+                note: "Быстрый зачистчик леса с резким бурстом и мобильностью.",
+                build: [
+                    { name: "Крепкие сапоги", icon: "boots" },
+                    { name: "Удар охотника", icon: "axe" },
+                    { name: "Клинок семи морей", icon: "sword" },
+                    { name: "Злобный рык", icon: "axe" },
+                    { name: "Клинок отчаяния", icon: "sword" },
+                    { name: "Розовый метеор", icon: "sword" }
+                ],
+                countersTo: ["Obsidia", "Clint", "Xavier"],
+                counteredBy: ["Khufra", "Marcel", "Paquito"]
+            },
+            {
+                name: "Carmilla", role: "Роум", tier: "S", wr: 53.22, pick: 1.86, ban: 40.17, status: "meta", icon: "fang",
+                note: "Отличный инициатор под массовый контроль и тимфайты.",
+                build: [
+                    { name: "Сапоги воина", icon: "boots" },
+                    { name: "Господство льда", icon: "shield" },
+                    { name: "Оракул", icon: "gem" },
+                    { name: "Сияющая броня", icon: "armor" },
+                    { name: "Древняя кираса", icon: "armor" },
+                    { name: "Бессмертие", icon: "armor" }
+                ],
+                countersTo: ["Bruno", "Badang", "Lukas"],
+                counteredBy: ["Lunox", "Rafaela", "Obsidia"]
+            },
+            {
+                name: "Obsidia", role: "Голд", tier: "S+", wr: 52.97, pick: 3.62, ban: 38.35, status: "meta", icon: "bow",
+                note: "Главный метовый стрелок по популярности и давлению в линии.",
+                build: [
+                    { name: "Сапоги спешки", icon: "boots" },
+                    { name: "Коса коррозии", icon: "scythe" },
+                    { name: "Меч охотника на демонов", icon: "sword" },
+                    { name: "Золотой посох", icon: "staff" },
+                    { name: "Злобный рык", icon: "axe" },
+                    { name: "Розовый метеор", icon: "sword" }
+                ],
+                countersTo: ["Carmilla", "Yu Zhong", "Khufra"],
+                counteredBy: ["Nolan", "Fanny", "Masha"]
+            },
+            {
+                name: "Julian", role: "Лес", tier: "S", wr: 52.74, pick: 1.78, ban: 46.50, status: "meta", icon: "sword",
+                note: "Универсальный лесник с быстрым фармом и вариативным прокастом.",
+                build: [
+                    { name: "Магические сапоги", icon: "boots" },
+                    { name: "Коса бедствий", icon: "scythe" },
+                    { name: "Гениальный жезл", icon: "staff" },
+                    { name: "Концентрированная энергия", icon: "gem" },
+                    { name: "Священный кристалл", icon: "gem" },
+                    { name: "Зимняя корона", icon: "crown" }
+                ],
+                countersTo: ["Eudora", "Clint", "Rafaela"],
+                counteredBy: ["Khufra", "Paquito", "Lukas"]
+            },
+            {
+                name: "Yu Zhong", role: "EXP", tier: "S", wr: 52.48, pick: 1.95, ban: 34.80, status: "meta", icon: "beast",
+                note: "Классика EXP-линии: влетает в бэклайн и держит драку за счёт отхила.",
+                build: [
+                    { name: "Сапоги воина", icon: "boots" },
+                    { name: "Боевой топор", icon: "axe" },
+                    { name: "Удар охотника", icon: "axe" },
+                    { name: "Оракул", icon: "gem" },
+                    { name: "Древняя кираса", icon: "armor" },
+                    { name: "Бессмертие", icon: "armor" }
+                ],
+                countersTo: ["Xavier", "Eudora", "Bruno"],
+                counteredBy: ["Masha", "Lunox", "Obsidia"]
+            },
+            {
+                name: "Lukas", role: "Лес", tier: "S", wr: 52.30, pick: 1.40, ban: 67.07, status: "buffed", icon: "axe",
+                note: "Сильный темповый боец с высоким банрейтом на высоких рангах.",
+                build: [
+                    { name: "Крепкие сапоги", icon: "boots" },
+                    { name: "Боевой топор", icon: "axe" },
+                    { name: "Бесконечная битва", icon: "sword" },
+                    { name: "Оракул", icon: "gem" },
+                    { name: "Крылья королевы", icon: "wing" },
+                    { name: "Бессмертие", icon: "armor" }
+                ],
+                countersTo: ["Badang", "Julian", "Paquito"],
+                counteredBy: ["Carmilla", "Obsidia", "Lunox"]
+            },
+            {
+                name: "Xavier", role: "Мид", tier: "A", wr: 51.96, pick: 1.61, ban: 9.40, status: "buffed", icon: "moon",
+                note: "Усилен по урону, хорошо контролит и закрывает файты с дистанции.",
+                build: [
+                    { name: "Магические сапоги", icon: "boots" },
+                    { name: "Зачарованный талисман", icon: "gem" },
+                    { name: "Жезл молний", icon: "staff" },
+                    { name: "Палочка снежной королевы", icon: "staff" },
+                    { name: "Божественный меч", icon: "sword" },
+                    { name: "Священный кристалл", icon: "gem" }
+                ],
+                countersTo: ["Badang", "Carmilla", "Rafaela"],
+                counteredBy: ["Joy", "Fanny", "Yu Zhong"]
+            },
+            {
+                name: "Paquito", role: "EXP", tier: "A", wr: 51.74, pick: 1.52, ban: 18.40, status: "buffed", icon: "claw",
+                note: "Агрессивный боец с частыми комбо и плотным разменом на линии.",
+                build: [
+                    { name: "Крепкие сапоги", icon: "boots" },
+                    { name: "Удар охотника", icon: "axe" },
+                    { name: "Клинок семи морей", icon: "sword" },
+                    { name: "Боевой топор", icon: "axe" },
+                    { name: "Злобный рык", icon: "axe" },
+                    { name: "Бессмертие", icon: "armor" }
+                ],
+                countersTo: ["Masha", "Nolan", "Julian"],
+                counteredBy: ["Khufra", "Lukas", "Marcel"]
+            },
+            {
+                name: "Kalea", role: "Роум", tier: "A", wr: 51.53, pick: 1.12, ban: 12.40, status: "buffed", icon: "wave",
+                note: "После усилений регена и урона стала реальным рабочим вариантом на роум.",
+                build: [
+                    { name: "Крепкие сапоги", icon: "boots" },
+                    { name: "Господство льда", icon: "shield" },
+                    { name: "Оракул", icon: "gem" },
+                    { name: "Щит Афины", icon: "shield" },
+                    { name: "Древняя кираса", icon: "armor" },
+                    { name: "Бессмертие", icon: "armor" }
+                ],
+                countersTo: ["Badang", "Clint", "Eudora"],
+                counteredBy: ["Lunox", "Obsidia", "Masha"]
+            },
+            {
+                name: "Khufra", role: "Роум", tier: "A", wr: 51.36, pick: 1.48, ban: 26.70, status: "meta", icon: "shield",
+                note: "Жёстко контрит прыгунов и мобильных героев, хорош для инициирования.",
+                build: [
+                    { name: "Крепкие сапоги", icon: "boots" },
+                    { name: "Господство льда", icon: "shield" },
+                    { name: "Древняя кираса", icon: "armor" },
+                    { name: "Щит Афины", icon: "shield" },
+                    { name: "Шипованная броня", icon: "armor" },
+                    { name: "Бессмертие", icon: "armor" }
+                ],
+                countersTo: ["Fanny", "Joy", "Nolan", "Paquito"],
+                counteredBy: ["Lunox", "Obsidia", "Rafaela"]
+            },
+            {
+                name: "Fanny", role: "Лес", tier: "S+", wr: 51.18, pick: 1.19, ban: 78.90, status: "meta", icon: "blade",
+                note: "В руках скилловых игроков ломает игру с первых минут, постоянно в бане.",
+                build: [
+                    { name: "Крепкие сапоги", icon: "boots" },
+                    { name: "Клинок семи морей", icon: "sword" },
+                    { name: "Удар охотника", icon: "axe" },
+                    { name: "Злобный рык", icon: "axe" },
+                    { name: "Древняя кираса", icon: "armor" },
+                    { name: "Розовый метеор", icon: "sword" }
+                ],
+                countersTo: ["Obsidia", "Xavier", "Bruno"],
+                counteredBy: ["Khufra", "Marcel", "Eudora"]
+            },
+            {
+                name: "Clint", role: "Голд", tier: "A", wr: 50.84, pick: 2.05, ban: 6.10, status: "meta", icon: "bow",
+                note: "Стабильный стрелок через скиллы и автоатаки, уверенно стоит линию.",
+                build: [
+                    { name: "Крепкие сапоги", icon: "boots" },
+                    { name: "Бесконечная битва", icon: "sword" },
+                    { name: "Удар охотника", icon: "axe" },
+                    { name: "Злобный рык", icon: "axe" },
+                    { name: "Клинок отчаяния", icon: "sword" },
+                    { name: "Розовый метеор", icon: "sword" }
+                ],
+                countersTo: ["Obsidia", "Badang", "Eudora"],
+                counteredBy: ["Bruno", "Joy", "Nolan"]
+            },
+            {
+                name: "Badang", role: "EXP", tier: "B", wr: 50.42, pick: 1.34, ban: 11.20, status: "meta", icon: "axe",
+                note: "Опасен за счёт контроля и закрытия в стену в узких проходах.",
+                build: [
+                    { name: "Сапоги воина", icon: "boots" },
+                    { name: "Меч охотника на демонов", icon: "sword" },
+                    { name: "Золотой посох", icon: "staff" },
+                    { name: "Коса коррозии", icon: "scythe" },
+                    { name: "Злобный рык", icon: "axe" },
+                    { name: "Бессмертие", icon: "armor" }
+                ],
+                countersTo: ["Masha", "Eudora", "Bruno"],
+                counteredBy: ["Lukas", "Khufra", "Xavier"]
+            },
+            {
+                name: "Eudora", role: "Мид", tier: "B", wr: 50.28, pick: 1.15, ban: 8.20, status: "nerfed", icon: "bolt",
+                note: "Быстрый прокаст в одну цель, но после нерфа ультимейта стала менее стабильной.",
+                build: [
+                    { name: "Магические сапоги", icon: "boots" },
+                    { name: "Гениальный жезл", icon: "staff" },
+                    { name: "Жезл молний", icon: "staff" },
+                    { name: "Священный кристалл", icon: "gem" },
+                    { name: "Божественный меч", icon: "sword" },
+                    { name: "Зимняя корона", icon: "crown" }
+                ],
+                countersTo: ["Fanny", "Nolan", "Bruno"],
+                counteredBy: ["Yu Zhong", "Julian", "Clint"]
+            }
+        ];
+
+        const nerfsData = [
+            { hero: "Masha", patch: "2.2.23", diff: "Нерф статов", desc: "Получила правки характеристик после доминации по винрейту и пушингу." },
+            { hero: "Rafaela", patch: "2.2.16", diff: "-4.85% WR", desc: "Ослаблена скорость/поддержка в патче, из-за чего заметно просела по проценту побед." },
+            { hero: "Eudora", patch: "2.2.16", diff: "-1.21% WR", desc: "Урон ультимейта снижен примерно на 10%, стала реже закрывать цели в соло." },
+            { hero: "Fanny", patch: "2.2.16a", diff: "Нерф урона", desc: "Небольшие правки урона по целям, но в бан-листе всё равно остаётся одной из первых." }
+        ];
+
+        const buffsData = [
+            { hero: "Kalea", patch: "2.2.16 / 2.2.16a", diff: "+6.32% WR", desc: "Усилен реген и урон навыков — герой заметно прибавил в эффективности." },
+            { hero: "Xavier & Lunox", patch: "2.2.23", diff: "Бафф урона", desc: "Получили усиления в патче 2.2.23, вернув себе вес на миде." },
+            { hero: "Paquito", patch: "2.2.23", diff: "Бафф статов", desc: "Улучшена выживаемость и темп разменов на линии опыта." },
+            { hero: "Lukas", patch: "2.2.16", diff: "Бафф темпа", desc: "Укреплён на линии и в лесу, держит высокий банрейт на хай-рангах." }
+        ];
+
+        const roleClassMap = {
+            "EXP": "role-exp",
+            "Лес": "role-jg",
+            "Мид": "role-mid",
+            "Голд": "role-gold",
+            "Роум": "role-roam"
+        };
+
+        const svgIcons = {
+            claw: '<path d="M7 18L14 6M11 19L18 7M15 19L20 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+            shield: '<path d="M12 4L19 7V12C19 16.5 16 19.5 12 21C8 19.5 5 16.5 5 12V7L12 4Z" stroke="currentColor" stroke-width="2" fill="none"/>',
+            sword: '<path d="M19 5L10 14M14 5H19V10M7 17L10 14M6 15L9 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+            wing: '<path d="M4 14C8 9 14 7 20 7C17 11 16 14 17 17C12 16 8 15 4 14Z" stroke="currentColor" stroke-width="2" fill="none"/>',
+            ball: '<circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M5 12H19M12 4.5V19.5" stroke="currentColor" stroke-width="1.6"/>',
+            flame: '<path d="M12 4C15 8 18 10 18 14C18 17.5 15.3 20 12 20C8.7 20 6 17.5 6 14C6 11.2 7.8 9.2 9.5 7.5C9.3 9.2 10 10.2 11 10.5C10.4 8.2 11 6 12 4Z" stroke="currentColor" stroke-width="2" fill="none"/>',
+            fang: '<path d="M6 7L12 19L18 7L14 11L12 8L10 11L6 7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>',
+            axe: '<path d="M6 19L17 8M14 5C17 5 19.5 7.5 19.5 10.5L15 10.5L14 5Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+            bow: '<path d="M6 18C6 10 10 6 18 6M6 18L18 6M14 6H18V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',
+            beast: '<path d="M5 9L9 5L12 8L15 5L19 9L17 18H7L5 9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>',
+            wave: '<path d="M4 13C6.5 10 9.5 10 12 13C14.5 16 17.5 16 20 13M4 17C6.5 14 9.5 14 12 17C14.5 20 17.5 20 20 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',
+            blade: '<path d="M5 19L18 6M13 6H18V11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+            bolt: '<path d="M13 3L5 14H12L11 21L19 10H12L13 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>',
+            moon: '<path d="M17 15.5C15.5 16.5 13.7 17 11.8 17C7.9 17 5 14.1 5 10.2C5 7.8 6.2 5.7 8 4.5C7.7 5.3 7.5 6.2 7.5 7.1C7.5 11 10.4 13.9 14.3 13.9C15.3 13.9 16.2 13.7 17 13.4V15.5Z" stroke="currentColor" stroke-width="2" fill="none"/>'
+        };
+
+        const itemIcons = {
+            boots: '<path d="M7 5V14L17 17V20H6V5H7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>',
+            sword: '<path d="M19 5L10 14M14 5H19V10M7 17L10 14M6 15L9 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+            axe: '<path d="M6 19L17 8M14 5C17 5 19.5 7.5 19.5 10.5L15 10.5L14 5Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+            scythe: '<path d="M18 5C12 5 7 9 6 14M16 5L8 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',
+            staff: '<path d="M6 19L18 7M16 5L19 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="7" r="2.2" fill="currentColor"/>',
+            shield: '<path d="M12 4L19 7V12C19 16.5 16 19.5 12 21C8 19.5 5 16.5 5 12V7L12 4Z" stroke="currentColor" stroke-width="2" fill="none"/>',
+            armor: '<path d="M8 5L12 7L16 5L20 8L18 12L16 11V19H8V11L6 12L4 8L8 5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/>',
+            crown: '<path d="M4 17L6 8L12 13L18 8L20 17H4ZM5 19H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+            wing: '<path d="M4 14C8 9 14 7 20 7C17 11 16 14 17 17C12 16 8 15 4 14Z" stroke="currentColor" stroke-width="2" fill="none"/>',
+            gem: '<path d="M8 5H16L20 10L12 19L4 10L8 5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>'
+        };
+
+        const heroesGrid = document.getElementById('heroesGrid');
+        const roleFilters = document.getElementById('roleFilters');
+        const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+        const compareHero1 = document.getElementById('compareHero1');
+        const compareHero2 = document.getElementById('compareHero2');
+        const compareResult = document.getElementById('compareResult');
+        const themeToggle = document.getElementById('themeToggle');
+
+        let currentRole = 'all';
+        let expandedHero = null;
+
+        function getStatusBadge(status) {
+            if (status === 'nerfed') return '<span class="tag tag-nerf">↓ Нерф</span>';
+            if (status === 'buffed') return '<span class="tag tag-buff">↑ Бафф</span>';
+            if (status === 'nerf-pending') return '<span class="tag tag-warn">Топ бан</span>';
+            return '<span class="tag tag-meta">Мета</span>';
+        }
+
+        function initCompare() {
+            const optionsHtml = heroesData.map(h => `<option value="${h.name}">${h.name} (${h.role})</option>`).join('');
+            compareHero1.innerHTML = optionsHtml;
+            compareHero2.innerHTML = optionsHtml;
+            compareHero1.value = "Paquito";
+            compareHero2.value = "Lukas";
+            renderCompare();
+        }
+
+        function renderCompare() {
+            const h1 = heroesData.find(h => h.name === compareHero1.value) || heroesData[0];
+            const h2 = heroesData.find(h => h.name === compareHero2.value) || heroesData[1];
+
+            const wrWin1 = h1.wr > h2.wr ? 'win' : '';
+            const wrWin2 = h2.wr > h1.wr ? 'win' : '';
+            const pickWin1 = h1.pick > h2.pick ? 'win' : '';
+            const pickWin2 = h2.pick > h1.pick ? 'win' : '';
+            const banWin1 = h1.ban > h2.ban ? 'win' : '';
+            const banWin2 = h2.ban > h1.ban ? 'win' : '';
+
+            compareResult.innerHTML = `
+                <div class="compare-grid">
+                    <div class="compare-side">
+                        <div class="compare-name">
+                            <strong>${h1.name}</strong>
+                            <span class="role-label">${h1.role}</span>
+                            <span class="tier-pill tier-${h1.tier.replace('+', 'plus').toLowerCase()}">${h1.tier}</span>
+                        </div>
+                        <div class="compare-stats">
+                            <div class="c-stat ${wrWin1}"><span>Винрейт</span><strong>${h1.wr.toFixed(2)}%</strong></div>
+                            <div class="c-stat ${pickWin1}"><span>Пикрейт</span><strong>${h1.pick.toFixed(2)}%</strong></div>
+                            <div class="c-stat ${banWin1}"><span>Банрейт</span><strong>${h1.ban.toFixed(2)}%</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="compare-mid">
+                        <div class="diff-line">
+                            <span>Разница WR</span>
+                            <strong>${(h1.wr - h2.wr >= 0 ? '+' : '') + (h1.wr - h2.wr).toFixed(2)}%</strong>
+                        </div>
+                        <div class="diff-line">
+                            <span>Разница пика</span>
+                            <strong>${(h1.pick - h2.pick >= 0 ? '+' : '') + (h1.pick - h2.pick).toFixed(2)}%</strong>
+                        </div>
+                    </div>
+
+                    <div class="compare-side">
+                        <div class="compare-name">
+                            <strong>${h2.name}</strong>
+                            <span class="role-label">${h2.role}</span>
+                            <span class="tier-pill tier-${h2.tier.replace('+', 'plus').toLowerCase()}">${h2.tier}</span>
+                        </div>
+                        <div class="compare-stats">
+                            <div class="c-stat ${wrWin2}"><span>Винрейт</span><strong>${h2.wr.toFixed(2)}%</strong></div>
+                            <div class="c-stat ${pickWin2}"><span>Пикрейт</span><strong>${h2.pick.toFixed(2)}%</strong></div>
+                            <div class="c-stat ${banWin2}"><span>Банрейт</span><strong>${h2.ban.toFixed(2)}%</strong></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHeroes() {
+            const query = searchInput.value.toLowerCase().trim();
+            const sortBy = sortSelect.value;
+
+            let filtered = heroesData.filter(h => {
+                const matchRole = currentRole === 'all' || h.role === currentRole;
+                const matchName = h.name.toLowerCase().includes(query);
+                return matchRole && matchName;
+            });
+
+            filtered.sort((a, b) => b[sortBy] - a[sortBy]);
+
+            if (filtered.length === 0) {
+                heroesGrid.innerHTML = `<div class="empty-state">Герой не найден. Попробуй изменить фильтр или запрос.</div>`;
+                return;
+            }
+
+            heroesGrid.innerHTML = filtered.map((h, index) => {
+                const roleCls = roleClassMap[h.role] || '';
+                const wrPercent = Math.min(100, Math.max(8, (h.wr - 45) * 5.2));
+                const wrColor = h.wr >= 55 ? 'gold' : h.wr >= 51.5 ? 'cyan' : 'muted';
+                const localImg = `img/${h.name.toLowerCase()}.jpg`;
+                const iconSvg = svgIcons[h.icon] || svgIcons.sword;
+                const isOpen = expandedHero === h.name;
+
+                return `
+                <article class="hero-row ${isOpen ? 'open' : ''}" data-hero="${h.name}">
+                    <div class="hero-row-main">
+                        <div class="row-left">
+                            <span class="rank-num">#${index + 1}</span>
+                            <div class="avatar ${roleCls}">
+                                <svg class="hero-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${iconSvg}</svg>
+                                <img
+                                    src="${localImg}"
+                                    alt="${h.name}"
+                                    onload="this.previousElementSibling.style.display='none'"
+                                    onerror="this.remove()"
+                                >
+                            </div>
+                            <div class="row-info">
+                                <div class="row-title">
+                                    <span class="hero-name">${h.name}</span>
+                                    <span class="role-label">${h.role}</span>
+                                    <span class="tier-pill tier-${h.tier.replace('+', 'plus').toLowerCase()}">${h.tier}</span>
+                                    ${getStatusBadge(h.status)}
+                                    <span class="expand-hint">${isOpen ? '▲ Скрыть сборку' : '▼ Сборка и контрпики'}</span>
+                                </div>
+                                <p class="hero-note">${h.note}</p>
+                            </div>
+                        </div>
+
+                        <div class="row-right">
+                            <div class="metrics row-metrics">
+                                <div class="metric">
+                                    <span>Винрейт</span>
+                                    <strong class="num ${wrColor}">${h.wr.toFixed(2)}%</strong>
+                                </div>
+                                <div class="metric">
+                                    <span>Пик</span>
+                                    <strong class="num">${h.pick.toFixed(2)}%</strong>
+                                </div>
+                                <div class="metric">
+                                    <span>Бан</span>
+                                    <strong class="num ${h.ban >= 40 ? 'rose' : ''}">${h.ban.toFixed(2)}%</strong>
+                                </div>
+                            </div>
+                            <div class="bar-wrap row-bar">
+                                <div class="bar-fill ${wrColor}" style="width: ${wrPercent}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${isOpen ? `
+                    <div class="hero-drawer">
+                        <div class="drawer-block">
+                            <div class="drawer-title">Рекомендуемая сборка (6 слотов)</div>
+                            <div class="build-list">
+                                ${h.build.map((item, idx) => {
+                                    const name = typeof item === 'string' ? item : item.name;
+                                    const iconKey = typeof item === 'object' ? item.icon : 'sword';
+                                    const itemSvg = itemIcons[iconKey] || itemIcons.sword;
+                                    return `
+                                    <div class="build-item">
+                                        <span class="slot-num">${idx + 1}</span>
+                                        <span class="item-icon-box">
+                                            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">${itemSvg}</svg>
+                                        </span>
+                                        <span>${name}</span>
+                                    </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="drawer-counters">
+                            <div class="drawer-block">
+                                <div class="drawer-title good">Кого контрит</div>
+                                <div class="counter-tags">
+                                    ${h.countersTo.map(c => `<span class="c-tag c-good">${c}</span>`).join('')}
+                                </div>
+                            </div>
+
+                            <div class="drawer-block">
+                                <div class="drawer-title bad">Кто контрит</div>
+                                <div class="counter-tags">
+                                    ${h.counteredBy.map(c => `<span class="c-tag c-bad">${c}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+                </article>
+                `;
+            }).join('');
+        }
+
+        function renderChanges() {
+            document.getElementById('nerfsList').innerHTML = nerfsData.map(item => `
+                <article class="change-card nerf-card">
+                    <div class="change-top">
+                        <strong>${item.hero}</strong>
+                        <span class="diff-badge nerf">${item.diff}</span>
+                    </div>
+                    <div class="patch-tag">Патч ${item.patch}</div>
+                    <p>${item.desc}</p>
+                </article>
+            `).join('');
+
+            document.getElementById('buffsList').innerHTML = buffsData.map(item => `
+                <article class="change-card buff-card">
+                    <div class="change-top">
+                        <strong>${item.hero}</strong>
+                        <span class="diff-badge buff">${item.diff}</span>
+                    </div>
+                    <div class="patch-tag">Патч ${item.patch}</div>
+                    <p>${item.desc}</p>
+                </article>
+            `).join('');
+        }
+
+        heroesGrid.addEventListener('click', (e) => {
+            const row = e.target.closest('.hero-row');
+            if (!row) return;
+            const name = row.dataset.hero;
+            expandedHero = expandedHero === name ? null : name;
+            renderHeroes();
+        });
+
+        roleFilters.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('filter-btn')) return;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            currentRole = e.target.dataset.role;
+            renderHeroes();
+        });
+
+        searchInput.addEventListener('input', renderHeroes);
+        sortSelect.addEventListener('change', renderHeroes);
+        compareHero1.addEventListener('change', renderCompare);
+        compareHero2.addEventListener('change', renderCompare);
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-theme');
+            const isLight = document.body.classList.contains('light-theme');
+            themeToggle.textContent = isLight ? 'Тёмная тема' : 'Светлая тема';
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+            });
+        });
+
+        initCompare();
+        renderHeroes();
+        renderChanges();
+    </script>
+</body>
+</html>
